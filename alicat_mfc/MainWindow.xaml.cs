@@ -33,7 +33,10 @@ namespace alicat_mfc
         private const int PollIntervalMs = 1000;
 
         // ---- 设定流量回读验证（写入 → 等待轮询回读 Setpoint → 不符重发）----
-        private const double SetVerifyTolerance = 0.02;       // SCCM；覆盖回读按两位小数显示的误差
+        // Alicat 状态帧的 Setpoint 字段固定为 1 位小数（如 +0391.6、+1608.4），
+        // 设备会把请求值四舍五入到 0.1 SCCM；容差需覆盖 ±0.05 的显示取整，
+        // 再加上内部 1/128 SCCM 量化与二进制浮点误差。
+        private const double SetVerifyTolerance = 0.06;       // SCCM
         private const int SetVerifyRetryWindowMs = 1500;      // 单次写入后等待 1s 周期状态轮询回读的窗口
         private const int SetVerifyTimeoutMs = 10000;         // 验证总超时，超时仍未符则报失败
 
@@ -50,7 +53,7 @@ namespace alicat_mfc
         private const double MaxConcentration = 1000000.0;
 
         /// <summary>Maximum total flow in SCCM.</summary>
-        private const double MaxTotalFlowSccm = 1000.0;
+        private const double MaxTotalFlowSccm = 4000.0;
 
         // ---- Gas mixing parameters (null = not set) ----
         private double? _sourceConc;
@@ -898,13 +901,14 @@ namespace alicat_mfc
             return true;
         }
 
-        /// <summary>Validate and store the total flow in SCCM (0..1000).</summary>
+        /// <summary>Validate and store the total flow in SCCM (0..4000).</summary>
         private bool TrySetTotalFlow(double v, out string error)
         {
             error = null;
             if (v <= 0 || v > MaxTotalFlowSccm)
             {
-                error = "total flow must be between 0 and 1000 SCCM";
+                error = "total flow must be between 0 and " +
+                    MaxTotalFlowSccm.ToString("0", CultureInfo.InvariantCulture) + " SCCM";
                 return false;
             }
             _totalFlow = v;
@@ -951,7 +955,8 @@ namespace alicat_mfc
             }
             if (totalFlow <= 0 || totalFlow > MaxTotalFlowSccm)
             {
-                error = "total flow must be between 0 and 1000 SCCM";
+                error = "total flow must be between 0 and " +
+                    MaxTotalFlowSccm.ToString("0", CultureInfo.InvariantCulture) + " SCCM";
                 return false;
             }
 

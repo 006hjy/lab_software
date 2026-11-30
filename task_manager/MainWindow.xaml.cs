@@ -544,7 +544,7 @@ namespace task_manager
                     break;
 
                 case TaskType.MfcMix:
-                    if (!ReadDouble(TotalFlowTextBox, 0.0001, 1000, out totalFlow, "Total flow must be > 0 and <= 1000 SCCM")) return false;
+                    if (!ReadDouble(TotalFlowTextBox, 0.0001, 4000, out totalFlow, "Total flow must be > 0 and <= 4000 SCCM")) return false;
                     if (!ReadDouble(SourceConcTextBox, 0.0001, 1000000, out sourceConc, "Source conc must be > 0 and <= 1000000")) return false;
                     if (!ReadDouble(TargetConcTextBox, 0, 1000000, out targetConc, "Target conc must be >= 0 and <= 1000000")) return false;
                     if (targetConc > sourceConc)
@@ -558,8 +558,8 @@ namespace task_manager
                     break;
 
                 case TaskType.MfcSetpoints:
-                    if (!ReadDouble(TargetFlowTextBox, 0, 500, out targetFlow, "Target flow must be between 0 and 500 SCCM")) return false;
-                    if (!ReadDouble(BackgroundFlowTextBox, 0, 500, out backgroundFlow, "Background flow must be between 0 and 500 SCCM")) return false;
+                    if (!ReadDouble(TargetFlowTextBox, 0, 2000, out targetFlow, "Target flow must be between 0 and 2000 SCCM")) return false;
+                    if (!ReadDouble(BackgroundFlowTextBox, 0, 2000, out backgroundFlow, "Background flow must be between 0 and 2000 SCCM")) return false;
                     t.TargetFlow = targetFlow;
                     t.BackgroundFlow = backgroundFlow;
                     break;

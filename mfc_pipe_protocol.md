@@ -110,10 +110,10 @@ using (var pipe = new NamedPipeClientStream(".", "alicat_mfc", PipeDirection.InO
 | 场景 | 响应 |
 |---|---|
 | 成功 | `{"Ok":true,"Error":null, ...}` |
-| 超出范围 | `{"Ok":false,"Error":"setpoint must be between 0 and 500 SCCM", ...}` |
+| 超出范围 | `{"Ok":false,"Error":"setpoint must be between 0 and 2000 SCCM", ...}` |
 | 角色不存在 | `{"Ok":false,"Error":"unknown role: <role>", ...}` |
 
-> 有效范围：`value` 为 `0.0 ~ 500.0`（SCCM）。`role` 仅接受 `target` / `background`。
+> 有效范围：`value` 为 `0.0 ~ 2000.0`（SCCM）。`role` 仅接受 `target` / `background`。
 
 ---
 
@@ -153,9 +153,9 @@ using (var pipe = new NamedPipeClientStream(".", "alicat_mfc", PipeDirection.InO
 | 场景 | 响应 |
 |---|---|
 | 成功 | `{"Ok":true,"Error":null, ...}` |
-| 超出范围 | `{"Ok":false,"Error":"total flow must be between 0 and 1000 SCCM", ...}` |
+| 超出范围 | `{"Ok":false,"Error":"total flow must be between 0 and 4000 SCCM", ...}` |
 
-> 有效范围：`value` 为 `0 < value ≤ 1000`（SCCM）。
+> 有效范围：`value` 为 `0 < value ≤ 4000`（SCCM）。
 
 ---
 
@@ -199,7 +199,7 @@ using (var pipe = new NamedPipeClientStream(".", "alicat_mfc", PipeDirection.InO
 | 总流速未设置 | `{"Ok":false,"Error":"total_flow not set", ...}` |
 | 目标浓度未设置 | `{"Ok":false,"Error":"target_conc not set", ...}` |
 | 目标浓度超源气 | `{"Ok":false,"Error":"target concentration cannot exceed source concentration", ...}` |
-| 计算流速超范围 | `{"Ok":false,"Error":"computed flow is outside 0 - 500 SCCM", ...}` |
+| 计算流速超范围 | `{"Ok":false,"Error":"computed flow is outside 0 - 2000 SCCM", ...}` |
 | 设备未连接 | `{"Ok":false,"Error":"device not found (not connected)", ...}` |
 
 ---
@@ -263,7 +263,7 @@ using (var pipe = new NamedPipeClientStream(".", "alicat_mfc", PipeDirection.InO
 ```
 
 - 计算结果各保留两位小数。
-- 两路流速均须落在 `0 ~ 500` SCCM 范围内，否则报错。
+- 两路流速均须落在 `0 ~ 2000` SCCM 范围内，否则报错。
 - **触发时机**：设置任一参数（`set_source_conc` / `set_total_flow` / `set_target_conc`）只保存参数值、不触发下发；只有调用 `set_gas_mixing`（或 UI 点击 Set）才会计算并下发两路流速。
 
 **示例：**
@@ -280,13 +280,13 @@ using (var pipe = new NamedPipeClientStream(".", "alicat_mfc", PipeDirection.InO
 | `invalid request` | 请求缺少 `cmd` 或 `cmd` 为空 |
 | `unknown command: <命令>` | 未识别的命令 |
 | `bad request: <解析异常消息>` | JSON 无法解析 |
-| `setpoint must be between 0 and 500 SCCM` | `set_setpoint` 的 `value` 超出范围 |
+| `setpoint must be between 0 and 2000 SCCM` | `set_setpoint` 的 `value` 超出范围 |
 | `unknown role: <role>` | `set_setpoint` 的 `role` 不是 `target`/`background`，或对应设备不存在 |
 | `source concentration must be between 1 and 1000000` | `set_source_conc` 的 `value` 超出范围 |
-| `total flow must be between 0 and 1000 SCCM` | `set_total_flow` 的 `value` 超出范围 |
+| `total flow must be between 0 and 4000 SCCM` | `set_total_flow` 的 `value` 超出范围 |
 | `target concentration must be between 0 and 1000000` | `set_target_conc` 的 `value` 超出范围 |
 | `target concentration cannot exceed source concentration` | `set_gas_mixing` 时目标浓度大于源气浓度 |
-| `computed flow is outside 0 - 500 SCCM` | `set_gas_mixing` 时计算出的目标气或背景气流量超出 0~500 SCCM |
+| `computed flow is outside 0 - 2000 SCCM` | `set_gas_mixing` 时计算出的目标气或背景气流量超出 0~2000 SCCM |
 | `source_conc not set` | `set_gas_mixing` 时源气浓度未设置 |
 | `total_flow not set` | `set_gas_mixing` 时总流速未设置 |
 | `target_conc not set` | `set_gas_mixing` 时目标浓度未设置 |
