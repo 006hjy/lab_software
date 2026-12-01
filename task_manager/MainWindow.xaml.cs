@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.IO.Pipes;
@@ -57,7 +58,8 @@ namespace task_manager
         /// <summary>当前任务线程是否正处于 Wait seconds 的等待中（Pause 按钮可用条件）。</summary>
         private volatile bool _waitingActive;
 
-        private int _currentIndex = -1;
+        private volatile int _currentIndex = -1;
+        private int _highlightedIndex = -1;
         private readonly object _statusLock = new object();
 
         /// <summary>窗口底部状态栏文字（get_status 的 Running 字段）。</summary>
@@ -195,7 +197,38 @@ namespace task_manager
             {
                 TaskListBox.Items.Add(new TaskListEntry(t, Describe(t)));
             }
+            _highlightedIndex = -1;
+            UpdateTaskHighlight();
             UpdateListButtons();
+        }
+
+        /// <summary>
+        /// Highlight the task currently being executed in the task list.
+        /// Safe to call from the runner thread; the UI update is dispatched.
+        /// </summary>
+        private void UpdateTaskHighlight()
+        {
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke((Action)UpdateTaskHighlight);
+                return;
+            }
+
+            int current = _running ? _currentIndex : -1;
+            for (int i = 0; i < TaskListBox.Items.Count; i++)
+            {
+                TaskListEntry entry = TaskListBox.Items[i] as TaskListEntry;
+                if (entry != null)
+                {
+                    entry.IsCurrent = i == current;
+                }
+            }
+
+            if (current >= 0 && current < TaskListBox.Items.Count && current != _highlightedIndex)
+            {
+                TaskListBox.ScrollIntoView(TaskListBox.Items[current]);
+            }
+            _highlightedIndex = current;
         }
 
         // ================= Task editor =================
@@ -954,6 +987,7 @@ namespace task_manager
                     if (_stopRequested) break;
 
                     _currentIndex = i;
+                    UpdateTaskHighlight();
                     string prefix = repeat > 1 ? "Pass " + pass + "/" + repeat + " - " : "";
                     UpdateStatus(prefix + "Task " + (i + 1) + "/" + _tasks.Count + ": " + Describe(_tasks[i]));
 
@@ -985,6 +1019,7 @@ namespace task_manager
 
             _currentIndex = -1;
             _running = false;
+            UpdateTaskHighlight();
 
             Dispatcher.BeginInvoke((Action)(() =>
             {
@@ -1593,10 +1628,30 @@ namespace task_manager
         public override string ToString() => Label;
     }
 
-    public class TaskListEntry
+    public class TaskListEntry : INotifyPropertyChanged
     {
+        private bool _isCurrent;
+
         public TaskItem Task { get; }
         public string Description { get; }
+
+        /// <summary>True while this task is the one being executed.</summary>
+        public bool IsCurrent
+        {
+            get { return _isCurrent; }
+            set
+            {
+                if (_isCurrent == value) return;
+                _isCurrent = value;
+                PropertyChangedEventHandler handler = PropertyChanged;
+                if (handler != null)
+                {
+                    handler(this, new PropertyChangedEventArgs("IsCurrent"));
+                }
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
 
         public TaskListEntry(TaskItem task, string description)
         {

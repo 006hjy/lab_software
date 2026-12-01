@@ -42,7 +42,18 @@
                          x:Name="TaskListBox"
                          SelectionMode="Extended"
                          DisplayMemberPath="Description"
-                         SelectionChanged="TaskListBox_SelectionChanged"/>
+                         SelectionChanged="TaskListBox_SelectionChanged">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                    <Setter Property="Background" Value="#FFF3C4"/>
+                                    <Setter Property="FontWeight" Value="Bold"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
             </Grid>
         </Border>
 
